@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Faultline, a distributed systems lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body><header><a class="brand" href="./">Faultline</a><span class="session"><span id="session-status">Running</span> <span id="clock">0s</span></span>
+<nav><button id="share">Copy link</button><button id="export">Export CSV</button><button id="theme">Theme</button><a class="btn" href="https://github.com/Arushi-1011" target="_blank" rel="noopener">GitHub</a></nav></header>
+<main>
+<div class="hero"><h1>Break it. Then keep it standing.</h1><p>Push traffic through a small architecture, inject faults, and see what each design decision costs.</p></div>
+<div id="scenarios"></div>
+<section class="trace"><div class="head"><h2>Request trace, last 60 seconds</h2><div class="legend"><span><i class="dot green"></i>Successful</span><span><i class="dot red"></i>Failed</span></div></div><canvas id="chart" role="img" aria-label="Successful and failed requests over time, with fault markers"></canvas></section>
+<section class="metrics" aria-label="Key metrics"><div class="metric"><div class="metric-label">Availability</div><div class="metric-value" id="availability"></div><div class="metric-sub" id="availability-sub">Target 99.9%</div></div><div class="metric"><div class="metric-label">P95 latency</div><div class="metric-value" id="latency"></div><div class="metric-sub" id="latency-sub">Estimated</div></div><div class="metric"><div class="metric-label">Throughput</div><div class="metric-value" id="throughput"></div><div class="metric-sub" id="throughput-sub">Successful req/s</div></div><div class="metric"><div class="metric-label">Error rate</div><div class="metric-value" id="error-rate"></div><div class="metric-sub" id="error-sub">Failed requests</div></div></section>
+<div class="layout">
+<aside><h2>Controls</h2>
+<div class="row"><label for="traffic">Traffic</label><b><span id="traffic-value">320</span> req/s</b></div><input id="traffic" type="range" min="50" max="2200" step="10" value="320">
+<div class="row"><span>Replicas</span><div class="stepper"><button id="dec" aria-label="Decrease replicas">−</button><b id="replicas-value">3</b><button id="inc" aria-label="Increase replicas">+</button></div></div><p class="note">Each replica handles 215 req/s.</p>
+<h3>Resilience patterns</h3><div id="toggles"></div><h3>Inject a fault</h3><div id="faults"></div>
+<div class="actions"><button id="pause" class="primary">Pause</button><button id="reset">Reset</button></div><p class="note">Press space to pause or resume.</p></aside>
+<div class="content">
+<section><div class="head"><h2>Service map</h2><span id="topology-status"></span></div><div class="network">
+<div class="network-node client" id="node-client"><div><strong>Clients</strong><small id="client-stat">Incoming</small></div></div>
+<div class="connector" id="conn-client"></div>
+<div class="network-node gateway" id="node-gateway"><div><strong>API Gateway</strong><small id="gateway-stat">Routing</small></div></div>
+<div class="connector" id="conn-gateway"></div>
+<div class="network-node app" id="node-app"><div><strong>App cluster</strong><small id="app-stat">3 replicas</small><div class="load-track"><span id="app-load"></span></div></div></div>
+<div class="branch"><div class="branch-line"></div><div class="branch-nodes">
+<div class="network-node data" id="node-cache"><div><strong>Redis cache</strong><small id="cache-stat">78% hit rate</small></div></div>
+<div class="network-node data" id="node-db"><div><strong>PostgreSQL</strong><small id="db-stat">Healthy</small><div class="load-track"><span id="db-load"></span></div></div></div>
+</div></div></div>
+<div class="topology-footer"><div>Queued <b id="queue">0</b></div><div>Circuit <b id="breaker">CLOSED</b></div><div>Cost <b id="cost">$0.00/hr</b></div></div>
+
+</section>
+<section><div class="head"><h2>Diagnosis</h2><span class="note">Rule-based</span></div><div id="diagnosis"></div></section>
+<section><div class="head"><div><h2>Cheapest design that holds</h2><p class="note">Searches 160 setups for 99.9% availability at your current traffic and faults.</p></div><button id="optimize" class="primary">Find it</button></div><div id="optimum"></div></section>
+<section><div class="head"><div><h2>Compare with a baseline</h2><p class="note">60 seconds, against two unprotected replicas.</p></div><button id="compare">Run benchmark</button></div><div id="benchmark"></div></section>
+<section><div class="head"><h2>Event log</h2><button id="clear">Clear</button></div><div class="event-list" id="events"></div></section>
+</div></div>
+<footer>Built by Arushi Srivastava. All telemetry is simulated.</footer>
+</main><script src="engine.js"></script><script src="app.js"></script></body></html>
