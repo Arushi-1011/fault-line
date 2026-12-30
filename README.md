@@ -1,37 +1,72 @@
-# Faultline — Distributed Systems Resilience Lab
-An interactive, client-side systems engineering simulator by Arushi Srivastava. Built with vanilla JavaScript, HTML, CSS and Canvas. No API keys, database, cloud infrastructure or build step required.
+# Faultline
 
-## Deploy to Vercel
-1. Unzip this archive. Create a new GitHub repository named `faultline` and upload the contents of the Faultline folder (include hidden files if any). The repository root must contain `index.html`, `app.js`, `engine.js`, `styles.css` and `vercel.json`.
-2. Go to https://vercel.com/new and import your repository.
-3. Select the **Other** framework preset. Keep the root directory set to the repository root. Enable the Build Command override and leave its value empty to skip building. Leave the install command unset. Set the output directory to `.` if Vercel asks for one.
-4. Deploy, open the generated deployment URL, and try the scenarios. Share the verified URL.
-Alternatively, Vercel CLI: from the folder run `npx vercel` and then `npx vercel --prod` after account authentication.
+A browser-based lab for distributed systems resilience. Push traffic through a small architecture, inject faults, and see how each design decision affects availability, latency and cost.
 
-## Local preview
-Open index.html in a browser, or run `python3 -m http.server 8000` from this folder and visit http://localhost:8000.
+**Live demo:** _add your Vercel URL here_
 
-## Demo walkthrough (90 seconds)
-- Start on Steady traffic and note the healthy metrics.
-- Choose Flash sale. Observe queued requests, failed requests and slower estimated P95.
-- Enable Horizontal autoscaling. Wait until additional replicas become available.
-- Inject Database outage, then toggle Circuit breaker to see the modeled fail-fast effect.
-- Restore the outage. Run Architecture comparison; the same workload is applied to a two-replica unprotected baseline and your architecture for 60 simulated ticks.
-- Export rolling telemetry as CSV.
-- Use "Find it" to search for the cheapest design meeting 99.9% availability, and "Copy link" to share a configuration.
+Built with vanilla JavaScript, HTML, CSS and Canvas. No framework, backend, API keys or build step.
 
-## Engineering details
-- Deterministic discrete-time engine with configurable request arrival rate, app capacity, finite queue, cache hit fraction, database capacity, faults and rate limiting.
-- All incoming requests are accounted for as successful, failed/rejected, or queued.
-- Autoscaler evaluates every third tick up to ten replicas. The outage halves available app capacity.
-- A circuit breaker models open, half-open, and closed states, avoiding a timeout penalty during database outages.
-- UI tracks resolved-request availability, throughput, estimated P95, error rate, service state, and estimated running cost.
-- Rule-based analyst identifies capacity and availability problems and suggests mitigations.
-- Benchmark compares deterministic fresh 60-tick simulations with the same traffic and fault conditions.
-- Telemetry is simulated; latency is an analytical approximation rather than measured percentiles, cost assumptions are illustrative, and the circuit breaker is intentionally simplified. No real cloud systems are provisioned; events reset on page reload.
+## Features
+
+- **Scenarios:** steady traffic, flash sale, database outage, cache collapse and degraded region
+- **Resilience patterns:** caching, autoscaling, circuit breaker and rate limiting
+- **Live view:** request trace with fault markers, service map, key metrics, diagnosis and event log
+- **Cheapest design finder:** searches 160 setups for the lowest-cost one that reaches 99.9% availability with no leftover queue
+- **Benchmark:** compares your design with two unprotected replicas over 60 simulated seconds
+- **Sharing and export:** copy a link to your configuration or download telemetry as CSV
+- Light and dark themes, with space to pause or resume
+
+## How the model works
+
+Each tick is one simulated second.
+
+| Component | Behaviour |
+|---|---|
+| App replica | Handles 215 req/s |
+| Queue | Holds up to 900 requests; overflow fails |
+| Cache | 78% hit rate when enabled and healthy |
+| Database | Serves up to 420 queries/s |
+| Autoscaler | Checks every third tick, up to 10 replicas |
+| Rate limiter | Admits up to 245 req/s per replica |
+| Degraded region | Halves available app capacity |
+
+The simulation is deterministic, so the same configuration always gives the same benchmark result. The finder is a brute-force search (10 replica counts × 16 pattern combinations).
+
+## Run locally
+
+```bash
+python3 -m http.server 8000
+```
+
+Open http://localhost:8000.
 
 ## Tests
-Run `node --test tests/engine.test.cjs` (Node 18+). No install required.
 
-## Resume description
-**Faultline | Distributed Systems Resilience Simulator** — Built a deterministic request-flow simulator modeling finite queues, cache hit rates, database saturation, circuit breakers, rate limiting and horizontal autoscaling; created real-time topology and telemetry visualization, architecture benchmarks and CSV export. Tested request conservation and recovery behavior with automated Node tests.
+Requires Node 18 or later.
+
+```bash
+node --test tests/engine.test.cjs
+```
+
+## Project structure
+
+```
+index.html    markup
+styles.css    layout and themes
+app.js        UI, chart and controls
+engine.js     simulation and design search
+tests/        engine tests
+vercel.json   hosting headers
+```
+
+## Deploy
+
+Import the repository into Vercel with the **Other** preset. No build command is needed.
+
+## Limitations
+
+This is a teaching model, not a capacity planner. Latency is an analytical estimate, the circuit breaker is simplified, costs are illustrative, and the finder only considers constant target traffic over 60 seconds.
+
+## Author
+
+[Arushi Srivastava](https://github.com/Arushi-1011)
