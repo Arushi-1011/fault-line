@@ -2,7 +2,7 @@
 
 A browser-based lab for distributed systems resilience. Push traffic through a small architecture, inject faults, and see how each design decision affects availability, latency and cost.
 
-**Live demo:** _add your Vercel URL here_
+**Live demo:** https://fault-line-rho.vercel.app/
 
 Built with vanilla JavaScript, HTML, CSS and Canvas. No framework, backend, API keys or build step.
 
@@ -66,7 +66,3 @@ Import the repository into Vercel with the **Other** preset. No build command is
 ## Limitations
 
 This is a teaching model, not a capacity planner. Latency is an analytical estimate, the circuit breaker is simplified, costs are illustrative, and the finder only considers constant target traffic over 60 seconds.
-
-## Author
-
-[Arushi Srivastava](https://github.com/Arushi-1011)
